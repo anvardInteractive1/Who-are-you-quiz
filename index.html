@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="description" content="Юмористический тест: кто ты — ровный поц, нормальный или нефор?">
+<title>Кто ты: ровный, нормальный или нефор?</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #000;
+  --text: #fff;
+  --muted: #888;
+  --blue: #3678ff;
+  --button: #111;
+  --border: #292929;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--text); }
+body {
+  min-height: 100svh;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  display: flex;
+  justify-content: center;
+}
+button { font: inherit; }
+.app {
+  width: min(100%, 720px);
+  min-height: 100svh;
+  padding: max(28px, env(safe-area-inset-top)) 22px max(26px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+}
+.screen {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  animation: appear .24s ease both;
+}
+.hidden { display: none !important; }
+@keyframes appear {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+h1 {
+  margin: 0;
+  font-size: clamp(32px, 8vw, 58px);
+  line-height: 1.06;
+  letter-spacing: -.055em;
+  font-weight: 780;
+  text-align: center;
+}
+.subtitle {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: center;
+  margin: 18px 0 0;
+}
+.primary, .answer, .secondary {
+  width: 100%;
+  min-height: 58px;
+  border-radius: 15px;
+  border: 1px solid var(--border);
+  background: var(--button);
+  color: var(--text);
+  cursor: pointer;
+  transition: background .16s ease, border-color .16s ease, transform .12s ease, color .16s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.primary {
+  background: var(--blue);
+  border-color: var(--blue);
+  font-weight: 700;
+  letter-spacing: .025em;
+}
+.primary:hover { background: #2868ee; }
+.primary:active, .answer:active, .secondary:active { transform: scale(.985); }
+.start-actions { margin-top: 38px; }
+.topline {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: .04em;
+  margin-bottom: 13px;
+}
+.counter { color: var(--text); font-variant-numeric: tabular-nums; }
+.track {
+  height: 3px;
+  background: #252525;
+  border-radius: 99px;
+  overflow: hidden;
+  margin-bottom: clamp(38px, 9vh, 76px);
+}
+.track-fill {
+  width: 0%;
+  height: 100%;
+  background: var(--blue);
+  border-radius: inherit;
+  transition: width .22s ease;
+}
+.question {
+  font-size: clamp(25px, 6vw, 38px);
+  line-height: 1.16;
+  letter-spacing: -.04em;
+  font-weight: 720;
+  margin: 0 0 30px;
+  text-align: left;
+}
+.answers { display: grid; gap: 12px; }
+.answer {
+  padding: 17px 18px;
+  min-height: 62px;
+  text-align: left;
+  font-size: 16px;
+  line-height: 1.35;
+}
+.answer:hover { border-color: #555; background: #171717; }
+.answer.selected {
+  background: rgba(54,120,255,.2);
+  border-color: var(--blue);
+  color: #fff;
+}
+.answer:disabled { cursor: default; }
+.result-title {
+  font-size: clamp(29px, 7vw, 46px);
+  line-height: 1.08;
+  letter-spacing: -.045em;
+  text-align: center;
+  margin-bottom: 34px;
+}
+.result-list { display: grid; gap: 26px; }
+.result-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.result-name { font-size: 14px; font-weight: 700; letter-spacing: .035em; }
+.result-percent { font-size: 30px; font-weight: 760; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.result-track { height: 8px; background: #252525; border-radius: 99px; overflow: hidden; }
+.result-fill { height: 100%; width: 0; background: var(--blue); border-radius: inherit; transition: width .65s cubic-bezier(.2,.8,.2,1); }
+.result-actions { display: grid; gap: 11px; margin-top: 38px; }
+.secondary { min-height: 54px; font-size: 14px; font-weight: 650; }
+.secondary:hover { border-color: #555; background: #171717; }
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: max(22px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  padding: 11px 16px;
+  background: #1b1b1b;
+  border: 1px solid #333;
+  border-radius: 12px;
+  color: #fff;
+  font-size: 13px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s ease;
+  z-index: 5;
+  white-space: nowrap;
+}
+.toast.show { opacity: 1; }
+.footer-note { color: #555; font-size: 11px; text-align: center; margin-top: 24px; }
+button:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+@media (max-width: 380px) {
+  .app { padding-left: 17px; padding-right: 17px; }
+  .answer { font-size: 15px; min-height: 58px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+</style>
+<!-- Официальный SDK Яндекс Игр. При запуске вне платформы игра работает без SDK. -->
+<script src="/sdk.js"></script>
+</head>
+<body>
+<main class="app">
+  <section id="startScreen" class="screen">
+    <h1>КТО ТЫ: РОВНЫЙ, НОРМАЛЬНЫЙ ИЛИ НЕФОР?</h1>
+    <p class="subtitle">30 вопросов. Один тест. Узнай своё процентное соотношение.</p>
+    <div class="start-actions">
+      <button id="startButton" class="primary" type="button">УЗНАТЬ</button>
+    </div>
+  </section>
+
+  <section id="quizScreen" class="screen hidden" aria-live="polite">
+    <div class="topline">
+      <span>ТВОЙ РЕЗУЛЬТАТ</span>
+      <span id="counter" class="counter">0/30</span>
+    </div>
+    <div class="track" aria-label="Прогресс прохождения">
+      <div id="progressFill" class="track-fill"></div>
+    </div>
+    <h2 id="questionText" class="question"></h2>
+    <div id="answers" class="answers"></div>
+  </section>
+
+  <section id="resultScreen" class="screen hidden">
+    <h2 class="result-title">ВОТ КТО ТЫ НА САМОМ ДЕЛЕ</h2>
+    <div id="resultList" class="result-list"></div>
+    <div class="result-actions">
+      <button id="restartButton" class="primary" type="button">ПРОЙТИ ЕЩЁ РАЗ</button>
+      <button id="shareButton" class="secondary" type="button">ПОХВАСТАТЬСЯ РЕЗУЛЬТАТОМ</button>
+      <button id="copyButton" class="secondary" type="button">СКОПИРОВАТЬ РЕЗУЛЬТАТ</button>
+    </div>
+    <p class="footer-note">Тест создан для развлечения</p>
+  </section>
+</main>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  const CATEGORIES = [
+    { key: "even", name: "РОВНЫЙ ПОЦ" },
+    { key: "normal", name: "НОРМАЛЬНЫЙ" },
+    { key: "nefor", name: "НЕФОР" }
+  ];
+
+  // Порядок ответов: ровный поц, нефор, нормальный.
+  const questions = [
+    { q: "Тебе не хватило газявы. Что будешь делать?", a: [
+      ["Отобрать бабки у бомжа.", "even"], ["Попросить у своей грязнульки.", "nefor"], ["Заработать на новую.", "normal"]
+    ]},
+    { q: "Твоя грязнулька предлагает поделиться хрумками. Твои действия?", a: [
+      ["Забрать всю пачку себе.", "even"], ["Сначала спросить, точно ли она не хочет оставить себе.", "nefor"], ["Разделить пополам.", "normal"]
+    ]},
+    { q: "Ты случайно пролил газяву на пол. Что дальше?", a: [
+      ["Сказать, что так и было задумано.", "even"], ["Расстроиться из-за испорченной эстетики.", "nefor"], ["Просто вытереть.", "normal"]
+    ]},
+    { q: "У тебя осталась последняя хрумка.", a: [
+      ["Съесть, пока никто не видит.", "even"], ["Предложить грязнульке.", "nefor"], ["Оставить на потом.", "normal"]
+    ]},
+    { q: "Тебя назвали нефорчиком. Твоя реакция?", a: [
+      ["Предложить выйти на словесную дуэль.", "even"], ["Сказать, что это комплимент.", "nefor"], ["Ответить: «Ну и ладно».", "normal"]
+    ]},
+    { q: "Ты увидел человека, который ест хрумки без газявы.", a: [
+      ["Сказать, что он не понимает жизнь.", "even"], ["Почувствовать эстетическую боль.", "nefor"], ["Никак не отреагировать.", "normal"]
+    ]},
+    { q: "Твоя грязнулька говорит, что хочет стать чистюлькой.", a: [
+      ["Сказать, что это предательство.", "even"], ["Поддержать её новую эру.", "nefor"], ["Сказать, что главное — быть собой.", "normal"]
+    ]},
+    { q: "Что ты выберешь на завтрак?", a: [
+      ["Хрумки и газяву.", "even"], ["Красиво оформленный завтрак с тарелочкой.", "nefor"], ["Обычный бутерброд.", "normal"]
+    ]},
+    { q: "У тебя спрашивают, сколько стоит твоя газява.", a: [
+      ["Сказать, что бесценна.", "even"], ["Начать рассказывать про состав и эстетическую ценность.", "nefor"], ["Назвать цену.", "normal"]
+    ]},
+    { q: "Ты нашёл на улице 100 рублей.", a: [
+      ["Сразу потратить на хрумки.", "even"], ["Положить в красивую копилку.", "nefor"], ["Забрать себе.", "normal"]
+    ]},
+    { q: "Как ты относишься к чистюлькам?", a: [
+      ["Слабые духом.", "even"], ["Они просто не понимают грязнульскую философию.", "nefor"], ["Нормально отношусь.", "normal"]
+    ]},
+    { q: "Тебе предлагают выбрать между газявой и хрумками.", a: [
+      ["Забрать и то и другое.", "even"], ["Выбрать то, что лучше сочетается по эстетике.", "nefor"], ["Выбрать то, что больше хочется.", "normal"]
+    ]},
+    { q: "Твоя грязнулька не отвечает тебе 5 минут.", a: [
+      ["Написать ещё 15 сообщений.", "even"], ["Начать анализировать её поведение.", "nefor"], ["Подождать.", "normal"]
+    ]},
+    { q: "Ты пришёл в магазин, а там закончилась любимая газява.", a: [
+      ["Устроить драму на весь магазин.", "even"], ["Это знак судьбы, что пора меняться.", "nefor"], ["Купить другую.", "normal"]
+    ]},
+    { q: "Что для тебя идеальный вечер?", a: [
+      ["Газява, хрумки и полное отсутствие обязанностей.", "even"], ["Музыка, эстетика и уют.", "nefor"], ["Отдохнуть после всех дел.", "normal"]
+    ]},
+    { q: "Тебе предлагают попробовать неизвестную хрумку.", a: [
+      ["Съесть сразу три.", "even"], ["Сначала рассмотреть упаковку.", "nefor"], ["Попробовать одну.", "normal"]
+    ]},
+    { q: "Тебя попросили поделиться газявой.", a: [
+      ["Сказать, что у тебя её нет, и выпить на глазах.", "even"], ["Отдать, даже если самому хочется.", "nefor"], ["Поделиться половиной.", "normal"]
+    ]},
+    { q: "Как ты выбираешь себе одежду?", a: [
+      ["Чтобы все поняли, кто здесь главный.", "even"], ["Чтобы образ отражал внутреннюю сущность.", "nefor"], ["Чтобы было удобно и красиво.", "normal"]
+    ]},
+    { q: "Ты увидел, что кто-то выбросил почти полную пачку хрумок.", a: [
+      ["Забрать себе.", "even"], ["Испытать культурный шок.", "nefor"], ["Просто пройти мимо.", "normal"]
+    ]},
+    { q: "Твоя грязнулька говорит, что ты слишком много ешь хрумок.", a: [
+      ["Съесть ещё одну назло.", "even"], ["Задуматься о смысле своего существования.", "nefor"], ["Сказать, что постараешься меньше.", "normal"]
+    ]},
+    { q: "Какой у тебя статус в обществе?", a: [
+      ["Легенда района.", "even"], ["Загадочная личность.", "nefor"], ["Обычный человек.", "normal"]
+    ]},
+    { q: "Ты случайно оказался на собрании чистюлек.", a: [
+      ["Объявить себя главным грязнулей.", "even"], ["Начать изучать их культуру.", "nefor"], ["Спокойно посидеть.", "normal"]
+    ]},
+    { q: "Тебе дали выбор: миллион рублей или бесконечная газява.", a: [
+      ["Бесконечная газява.", "even"], ["Миллион, но потратить его на красивую жизнь.", "nefor"], ["Миллион рублей.", "normal"]
+    ]},
+    { q: "Как ты относишься к слову «хрумкать»?", a: [
+      ["Это образ жизни.", "even"], ["Это эстетика.", "nefor"], ["Это просто смешное слово.", "normal"]
+    ]},
+    { q: "Твоя грязнулька съела твои последние хрумки.", a: [
+      ["Объявить ей войну.", "even"], ["Сказать, что ваши отношения теперь на новом этапе.", "nefor"], ["Купить ещё.", "normal"]
+    ]},
+    { q: "Что ты сделаешь, если увидишь чистюльку, которая ест хрумки?", a: [
+      ["Принять её в свою банду.", "even"], ["Спросить, не хочет ли она изменить свою жизнь.", "nefor"], ["Ничего особенного.", "normal"]
+    ]},
+    { q: "Тебе нужно выбрать себе прозвище.", a: [
+      ["Главный по газяве.", "even"], ["Тихий эстет.", "nefor"], ["Просто своё имя.", "normal"]
+    ]},
+    { q: "Ты проснулся и понял, что дома нет ни газявы, ни хрумок.", a: [
+      ["Это чрезвычайная ситуация.", "even"], ["День официально испорчен.", "nefor"], ["Сходить в магазин.", "normal"]
+    ]},
+    { q: "Как ты проведёшь последний день на Земле?", a: [
+      ["С газявой и хрумками, как легенда.", "even"], ["В красивом месте под любимую музыку.", "nefor"], ["С близкими людьми.", "normal"]
+    ]},
+    { q: "Самый главный вопрос. Кто ты на самом деле?", a: [
+      ["Ровный поц, и это не обсуждается.", "even"], ["Нефор, и я этим горжусь.", "nefor"], ["Нормальный человек, без лишних вопросов.", "normal"]
+    ]}
+  ];
+
+  const screens = {
+    start: document.getElementById("startScreen"),
+    quiz: document.getElementById("quizScreen"),
+    result: document.getElementById("resultScreen")
+  };
+  const counter = document.getElementById("counter");
+  const progressFill = document.getElementById("progressFill");
+  const questionText = document.getElementById("questionText");
+  const answersBox = document.getElementById("answers");
+  const resultList = document.getElementById("resultList");
+  const toast = document.getElementById("toast");
+
+  let current = 0;
+  let scores = { even: 0, normal: 0, nefor: 0 };
+  let locked = false;
+  let lastPercentages = null;
+  let ysdk = null;
+  let player = null;
+  let toastTimer = null;
+
+  function showScreen(name) {
+    Object.values(screens).forEach(el => el.classList.add("hidden"));
+    screens[name].classList.remove("hidden");
+    screens[name].style.animation = "none";
+    void screens[name].offsetWidth;
+    screens[name].style.animation = "";
+  }
+
+  function notify(message) {
+    toast.textContent = message;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove("show"), 1800);
+  }
+
+  function resetTest() {
+    current = 0;
+    locked = false;
+    scores = { even: 0, normal: 0, nefor: 0 };
+    lastPercentages = null;
+    counter.textContent = "0/30";
+    progressFill.style.width = "0%";
+  }
+
+  function startTest() {
+    resetTest();
+    showScreen("quiz");
+    renderQuestion();
+    try { if (ysdk && ysdk.features && ysdk.features.GameplayAPI) ysdk.features.GameplayAPI.start(); } catch (_) {}
+  }
+
+  function renderQuestion() {
+    locked = false;
+    const item = questions[current];
+    counter.textContent = `${current}/30`;
+    progressFill.style.width = `${(current / questions.length) * 100}%`;
+    questionText.textContent = item.q;
+    answersBox.replaceChildren();
+
+    item.a.forEach(([label, category]) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "answer";
+      button.textContent = label;
+      button.addEventListener("click", () => chooseAnswer(button, category));
+      answersBox.appendChild(button);
+    });
+  }
+
+  function chooseAnswer(button, category) {
+    if (locked) return;
+    locked = true;
+    button.classList.add("selected");
+    [...answersBox.querySelectorAll("button")].forEach(b => b.disabled = true);
+    scores[category] += 1;
+    current += 1;
+    counter.textContent = `${current}/30`;
+    progressFill.style.width = `${(current / questions.length) * 100}%`;
+
+    setTimeout(() => {
+      if (current >= questions.length) finishTest();
+      else renderQuestion();
+    }, 190);
+  }
+
+  // Метод наибольших остатков: целые проценты всегда дают сумму ровно 100.
+  function calculatePercentages() {
+    const raw = CATEGORIES.map(cat => ({
+      key: cat.key,
+      name: cat.name,
+      value: scores[cat.key] / questions.length * 100
+    }));
+    const roundedDown = raw.map(item => Math.floor(item.value));
+    let remainder = 100 - roundedDown.reduce((sum, n) => sum + n, 0);
+    const order = raw.map((item, index) => ({
+      index,
+      fraction: item.value - Math.floor(item.value)
+    })).sort((a, b) => b.fraction - a.fraction);
+    for (let i = 0; i < remainder; i++) roundedDown[order[i].index] += 1;
+    return raw.map((item, index) => ({ ...item, percent: roundedDown[index] }));
+  }
+
+  async function saveStats(percentages) {
+    const key = "rovny_normal_nefor_stats_v1";
+    let local = {};
+    try { local = JSON.parse(localStorage.getItem(key) || "{}"); } catch (_) {}
+    local.tests = (local.tests || 0) + 1;
+    local.last = percentages.reduce((obj, item) => (obj[item.key] = item.percent, obj), {});
+    local.totalAnswers = (local.totalAnswers || 0) + questions.length;
+    localStorage.setItem(key, JSON.stringify(local));
+
+    if (player && typeof player.setData === "function") {
+      try {
+        await player.setData({
+          tests: local.tests,
+          last: local.last,
+          totalAnswers: local.totalAnswers
+        }, true);
+      } catch (e) { console.warn("Не удалось сохранить данные игрока:", e); }
+    }
+  }
+
+  async function finishTest() {
+    progressFill.style.width = "100%";
+    lastPercentages = calculatePercentages();
+    await saveStats(lastPercentages);
+    try { if (ysdk && ysdk.features && ysdk.features.GameplayAPI) ysdk.features.GameplayAPI.stop(); } catch (_) {}
+    renderResults(lastPercentages);
+    showScreen("result");
+    maybeShowAd();
+  }
+
+  function renderResults(percentages) {
+    resultList.replaceChildren();
+    percentages.forEach(item => {
+      const row = document.createElement("div");
+      const head = document.createElement("div");
+      head.className = "result-head";
+      const name = document.createElement("span");
+      name.className = "result-name";
+      name.textContent = item.name;
+      const percent = document.createElement("span");
+      percent.className = "result-percent";
+      percent.textContent = `${item.percent}%`;
+      head.append(name, percent);
+
+      const track = document.createElement("div");
+      track.className = "result-track";
+      track.setAttribute("role", "img");
+      track.setAttribute("aria-label", `${item.name}: ${item.percent}%`);
+      const fill = document.createElement("div");
+      fill.className = "result-fill";
+      track.appendChild(fill);
+      row.append(head, track);
+      resultList.appendChild(row);
+      requestAnimationFrame(() => { fill.style.width = `${item.percent}%`; });
+    });
+  }
+
+  function shareText() {
+    if (!lastPercentages) return "";
+    const lines = lastPercentages.map(item => `${item.name}: ${item.percent}%.`);
+    return `Я прошёл тест «Кто ты: ровный, нормальный или нефор?»\n${lines.join("\n")}\nА ты кто?`;
+  }
+
+  async function shareResult() {
+    const text = shareText();
+    if (!text) return;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: "Кто ты: ровный, нормальный или нефор?", text });
+        return;
+      } catch (e) {
+        if (e && e.name === "AbortError") return;
+      }
+    }
+    await copyText(text);
+  }
+
+  async function copyText(text) {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const area = document.createElement("textarea");
+        area.value = text;
+        area.style.position = "fixed";
+        area.style.opacity = "0";
+        document.body.appendChild(area);
+        area.select();
+        const ok = document.execCommand("copy");
+        area.remove();
+        if (!ok) throw new Error("copy failed");
+      }
+      notify("СКОПИРОВАНО");
+    } catch (_) {
+      notify("Не удалось скопировать");
+    }
+  }
+
+  function maybeShowAd() {
+    // Межстраничная реклама только после завершения теста и только внутри Яндекс Игр.
+    if (!ysdk || !ysdk.adv || typeof ysdk.adv.showFullscreenAdv !== "function") return;
+    try {
+      ysdk.adv.showFullscreenAdv({
+        callbacks: {
+          onOpen: () => {
+            try { if (ysdk.features && ysdk.features.GameplayAPI) ysdk.features.GameplayAPI.stop(); } catch (_) {}
+          },
+          onClose: () => {
+            try { if (ysdk.features && ysdk.features.GameplayAPI) ysdk.features.GameplayAPI.start(); } catch (_) {}
+          },
+          onError: (error) => console.warn("Ошибка показа рекламы:", error)
+        }
+      });
+    } catch (e) { console.warn("Реклама недоступна:", e); }
+  }
+
+  document.getElementById("startButton").addEventListener("click", startTest);
+  document.getElementById("restartButton").addEventListener("click", startTest);
+  document.getElementById("shareButton").addEventListener("click", shareResult);
+  document.getElementById("copyButton").addEventListener("click", () => copyText(shareText()));
+
+  async function initYandexSDK() {
+    // На платформе Яндекс Игр SDK доступен по /sdk.js.
+    if (typeof YaGames === "undefined") return;
+    try {
+      ysdk = await YaGames.init();
+      try {
+        if (ysdk.features && ysdk.features.LoadingAPI) ysdk.features.LoadingAPI.ready();
+      } catch (_) {}
+      try {
+        if (ysdk.getPlayer) player = await ysdk.getPlayer({ scopes: false });
+      } catch (e) { console.warn("Данные игрока недоступны:", e); }
+    } catch (e) {
+      console.warn("SDK Яндекс Игр не инициализирован; используется автономный режим.", e);
+      ysdk = null;
+    }
+  }
+
+  // Проверка целостности данных до запуска.
+  if (questions.length !== 30 || questions.some(item => item.a.length !== 3)) {
+    questionText.textContent = "Ошибка загрузки теста. Обнови страницу.";
+    document.getElementById("startButton").disabled = true;
+  } else {
+    initYandexSDK();
+  }
+})();
+</script>
+</body>
+</html>
